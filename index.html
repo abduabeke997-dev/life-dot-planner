@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="kk" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2008–2078 • Уақыт Планері (PWA)</title>
+
+  <!-- PWA Standalone & Mobile App Meta Tags -->
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="2008–2078" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="2008–2078 жылдарға арналған минималистік нүктелі өмір және жылдық планер PWA қолданбасы" />
+
+  <!-- Custom SVG App Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23000000'/%3E%3Ccircle cx='176' cy='176' r='26' fill='%233a3a3c'/%3E%3Ccircle cx='256' cy='176' r='26' fill='%233a3a3c'/%3E%3Ccircle cx='336' cy='176' r='26' fill='%233a3a3c'/%3E%3Ccircle cx='176' cy='256' r='26' fill='%233a3a3c'/%3E%3Ccircle cx='256' cy='256' r='30' fill='%23ffffff'/%3E%3Ccircle cx='336' cy='256' r='26' fill='%233b82f6'/%3E%3Ccircle cx='176' cy='336' r='26' fill='%233b82f6'/%3E%3Ccircle cx='256' cy='336' r='26' fill='%233b82f6'/%3E%3Ccircle cx='336' cy='336' r='26' fill='%233b82f6'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23000000'/%3E%3Ccircle cx='176' cy='176' r='26' fill='%233a3a3c'/%3E%3Ccircle cx='256' cy='176' r='26' fill='%233a3a3c'/%3E%3Ccircle cx='336' cy='176' r='26' fill='%233a3a3c'/%3E%3Ccircle cx='176' cy='256' r='26' fill='%233a3a3c'/%3E%3Ccircle cx='256' cy='256' r='30' fill='%23ffffff'/%3E%3Ccircle cx='336' cy='256' r='26' fill='%233b82f6'/%3E%3Ccircle cx='176' cy='336' r='26' fill='%233b82f6'/%3E%3Ccircle cx='256' cy='336' r='26' fill='%233b82f6'/%3E%3Ccircle cx='336' cy='336' r='26' fill='%233b82f6'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Pure dark minimalist aesthetic & native app safe areas */
+    html, body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+
+    /* Interactive dot styling */
+    .time-dot {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .time-dot:hover {
+      transform: scale(1.65);
+      z-index: 20;
+    }
+    .time-dot:active {
+      transform: scale(1.35);
+    }
+
+    /* Glowing white dot for today */
+    @keyframes pulseToday {
+      0%, 100% {
+        box-shadow: 0 0 0 2px #000000, 0 0 0 3.5px #ffffff, 0 0 14px rgba(59, 130, 246, 0.95);
+      }
+      50% {
+        box-shadow: 0 0 0 2px #000000, 0 0 0 5px #60a5fa, 0 0 20px rgba(96, 165, 250, 1);
+      }
+    }
+    .dot-today {
+      background-color: #ffffff !important;
+      animation: pulseToday 2.5s infinite ease-in-out;
+      z-index: 15;
+    }
+
+    /* Gold outline for dots containing notes/tasks/goals */
+    .dot-has-note::after {
+      content: '';
+      position: absolute;
+      inset: -2.5px;
+      border-radius: 9999px;
+      border: 1.5px solid #f59e0b;
+      pointer-events: none;
+    }
+
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-animate {
+      animation: slideUpSheet 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .starburst-spin {
+      animation: slowSpin 50s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-black text-white flex flex-col justify-between selection:bg-blue-500 selection:text-white pb-24 sm:pb-8">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 w-full bg-black/90 backdrop-blur-md border-b border-zinc-900">
+    <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <!-- App Brand & Offline Indicator -->
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></span>
+        <span class="text-[11px] tracking-[0.2em] uppercase text-zinc-200 font-semibold">2008–2078</span>
+        <span id="offlineStatusPill" class="hidden sm:inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800">
+          PWA Дайын
+        </span>
+      </div>
+
+      <!-- Desktop Navigation Tabs -->
+      <div class="hidden sm:flex items-center bg-zinc-950 border border-zinc-800 rounded-full p-1">
+        <button id="deskNavYear" onclick="switchAppView('year')" class="px-3.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-white transition">
+          Жылдық тор
+        </button>
+        <button id="deskNavLife" onclick="switchAppView('life')" class="px-3.5 py-1 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition">
+          Өмір картасы
+        </button>
+        <button id="deskNavFocus" onclick="switchAppView('focus')" class="px-3.5 py-1 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition flex items-center gap-1.5">
+          <span>Бүгін &amp; Фокус</span>
+          <span id="deskFocusBadge" class="bg-amber-500/20 text-amber-300 px-1.5 rounded-full text-[10px]">0</span>
+        </button>
+        <button id="deskNavBackup" onclick="switchAppView('backup')" class="px-3.5 py-1 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition">
+          Көшірме &amp; Баптау
+        </button>
+      </div>
+
+      <!-- Quick Today & Install Actions -->
+      <div class="flex items-center gap-1.5">
+        <button id="installAppBtn" onclick="triggerPWAInstall()" class="hidden px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-blue-600 hover:bg-blue-500 text-white transition">
+          Орнату
+        </button>
+        <button onclick="jumpToTodayView()" class="px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-zinc-950 active:scale-95 hover:bg-zinc-900 text-zinc-200 border border-zinc-800 transition flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+          <span>Бүгін</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="swipeWorkspace" class="w-full max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-9 flex-1 flex flex-col items-center justify-center">
+
+    <!-- ==================== VIEW 1: YEAR DOT GRID (2008–2078) ==================== -->
+    <section id="viewYear" class="w-full flex flex-col items-center">
+      <!-- Year Selector Bar -->
+      <div class="flex items-center justify-center gap-3 mb-5">
+        <button onclick="stepYear(-1)" id="prevYearBtn" class="p-2.5 rounded-full text-zinc-400 active:scale-90 hover:text-white hover:bg-zinc-900 transition disabled:opacity-25" aria-label="Алдыңғы жыл">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div class="relative flex items-center">
+          <select id="yearSelect" onchange="handleYearSelect(this.value)" class="appearance-none bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-zinc-100 text-xs tracking-[0.18em] uppercase rounded-full px-4 py-2 pr-8 focus:outline-none focus:border-blue-500 cursor-pointer transition">
+            <!-- Populated 2008..2078 -->
+          </select>
+          <svg class="w-3.5 h-3.5 text-zinc-400 absolute right-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+
+        <button onclick="stepYear(1)" id="nextYearBtn" class="p-2.5 rounded-full text-zinc-400 active:scale-90 hover:text-white hover:bg-zinc-900 transition disabled:opacity-25" aria-label="Келесі жыл">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Serif Hero Headline -->
+      <div class="text-center mb-7 sm:mb-9 px-2">
+        <h1 id="yearHeroHeadline" class="font-serif text-[34px] sm:text-5xl md:text-[54px] font-normal tracking-tight leading-[1.12] text-white">
+          2026 жылы<br><span>28</span> күн қалды.
+        </h1>
+        <p id="yearHeroSub" class="mt-2.5 text-xs text-zinc-500 tracking-wide">
+          3 Желтоқсан 2026 • Жылдың 92.3% өтті
+        </p>
+      </div>
+
+      <!-- 12-Month Day Dot Grid -->
+      <div class="w-full max-w-[650px] mx-auto px-0.5 sm:px-3">
+        <div id="yearDotGrid" class="flex flex-col gap-3 sm:gap-3.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Poetic Subtext -->
+      <div class="text-center mt-8 sm:mt-10 px-3">
+        <p class="font-serif text-base sm:text-xl text-zinc-300 tracking-wide">
+          Сұр нүктелер өтіп кетті. <span class="italic text-blue-500">Көк нүктелер — сенікі.</span>
+        </p>
+        <p class="mt-1.5 text-[11px] text-zinc-500">
+          Нүктені басып жоспар/мақсат қосыңыз • Солга/оңға сырғытып жылды ауыстырыңыз
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: 70-YEAR LIFE MAP (2008–2078) ==================== -->
+    <section id="viewLife" class="w-full hidden flex-col items-center">
+      <div class="text-center mb-5 px-2">
+        <h2 class="font-serif text-3xl sm:text-4xl font-normal tracking-tight leading-tight text-white">
+          Өмір картасы.<br>
+          <span class="italic text-blue-500 text-2xl sm:text-3xl">2008 — 2078</span>
+        </h2>
+        <p id="lifeMapSummary" class="mt-2.5 text-xs sm:text-sm text-zinc-400 max-w-md mx-auto">
+          <!-- Rendered by JS -->
+        </p>
+      </div>
+
+      <div class="flex items-center gap-1.5 mb-5 bg-zinc-950 border border-zinc-800 rounded-full p-1">
+        <button id="lifeModeMonthsBtn" onclick="setLifeMapMode('months')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-white transition">
+          Айлар (852 ай)
+        </button>
+        <button id="lifeModeYearsBtn" onclick="setLifeMapMode('years')" class="px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition">
+          Жылдар (71 жыл)
+        </button>
+      </div>
+
+      <div id="lifeMapCanvas" class="w-full max-w-[660px] mx-auto bg-zinc-950/70 border border-zinc-900 rounded-2xl p-3.5 sm:p-5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="text-center mt-6 px-3">
+        <p class="font-serif text-base text-zinc-300">
+          Сұр нүктелер өтіп кетті. <span class="italic text-blue-500">Көк нүктелер — сенікі.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: TODAY & UPCOMING FOCUS / TASKS ==================== -->
+    <section id="viewFocus" class="w-full hidden flex-col items-center max-w-2xl">
+      <div class="w-full text-center mb-6">
+        <h2 class="font-serif text-3xl sm:text-4xl text-white">
+          Бүгін &amp; <span class="italic text-blue-500">Фокус</span>
+        </h2>
+        <p id="focusSubtitle" class="text-xs sm:text-sm text-zinc-400 mt-1.5">
+          3 Желтоқсан 2026 • Алдағы мақсаттар мен міндеттер тізімі
+        </p>
+      </div>
+
+      <!-- Quick Today Task Composer -->
+      <form onsubmit="handleQuickTodayTask(event)" class="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 mb-5">
+        <label class="block text-xs text-zinc-400 mb-2">Бүгінгі күнге (3 Желтоқсан 2026) жаңа тапсырма немесе мақсат қосу:</label>
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="quickTodayInput"
+            placeholder="Мысалы: Жобаны аяқтау, кітап оқу..."
+            class="flex-1 bg-black border border-zinc-800 focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none transition"
+            required
+          />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 active:scale-95 hover:bg-blue-500 text-white text-sm font-medium transition shrink-0">
+            Қосу
+          </button>
+        </div>
+      </form>
+
+      <!-- Filter Pills -->
+      <div class="w-full flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-1.5 bg-zinc-950 border border-zinc-800 rounded-full p-1">
+          <button id="filterAllBtn" onclick="setFocusFilter('all')" class="px-3 py-1 rounded-full text-xs font-medium bg-zinc-800 text-white transition">
+            Барлығы
+          </button>
+          <button id="filterActiveBtn" onclick="setFocusFilter('active')" class="px-3 py-1 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition">
+            Орындалмаған
+          </button>
+          <button id="filterDoneBtn" onclick="setFocusFilter('done')" class="px-3 py-1 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition">
+            Орындалған
+          </button>
+        </div>
+        <span id="focusTotalCount" class="text-xs text-zinc-500">0 жазба</span>
+      </div>
+
+      <!-- Aggregated Plans & Goals List -->
+      <div id="focusListContainer" class="w-full space-y-2.5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: BACKUP, EXPORT/IMPORT & PWA SETTINGS ==================== -->
+    <section id="viewBackup" class="w-full hidden flex-col items-center max-w-2xl">
+      <div class="w-full text-center mb-6">
+        <h2 class="font-serif text-3xl sm:text-4xl text-white">
+          Көшірме &amp; <span class="italic text-blue-500">Қолданба</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-1.5">
+          Деректерді сақтау, қалпына келтіру және офлайн қолданба баптаулары
+        </p>
+      </div>
+
+      <!-- JSON Backup Card -->
+      <div class="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-semibold text-white">JSON Резервтік көшірме</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">
+              Барлық күн, ай және жыл жазбаларын құрылғыға сақтап, басқа құрылғыда қалпына келтіріңіз.
+            </p>
+          </div>
+          <span id="backupEntriesStat" class="text-xs px-2.5 py-1 rounded-full bg-zinc-900 text-amber-300 border border-zinc-800 shrink-0">
+            0 жазба
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="exportBackupJSON()" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-blue-600 active:scale-95 hover:bg-blue-500 text-white text-xs font-medium transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Көшірме сақтау (Экспорт)</span>
+          </button>
+
+          <label class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-zinc-900 active:scale-95 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-medium cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Қалпына келтіру (Импорт)</span>
+            <input type="file" id="backupImportInput" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- PWA & Offline Guide Card -->
+      <div class="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-white">Толық қолданба (PWA) ретінде орнату</h3>
+          <span id="swStatusLabel" class="text-[11px] text-emerald-400 font-medium">Офлайн дайын</span>
+        </div>
+        <div class="bg-black border border-zinc-900 rounded-xl p-3.5 space-y-2 text-xs text-zinc-300 leading-relaxed">
+          <p><strong class="text-white">Android (Chrome):</strong> Мәзірден <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white">⋮</span> → <span class="text-blue-400 font-medium">«Басты экранға қосу» (Add to Home screen)</span> батырмасын басыңыз.</p>
+          <p><strong class="text-white">iPhone (Safari):</strong> Төменгі <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white">Бөлісу</span> белгішесін басып, <span class="text-blue-400 font-medium">«Басты экранға» (Add to Home Screen)</span> таңдаңыз.</p>
+          <p class="text-[11px] text-zinc-500 pt-1">Қолданба браузер панелінсіз толық экранда ашылады және жергілікті жадта (`localStorage`) сақталады.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Starburst Legend Footer -->
+  <footer class="w-full max-w-4xl mx-auto px-4 pt-2 pb-6 flex flex-col items-center justify-center gap-2">
+    <svg class="w-6 h-6 text-zinc-600 starburst-spin" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <line x1="16" y1="3" x2="16" y2="8" />
+      <line x1="16" y1="24" x2="16" y2="29" />
+      <line x1="3" y1="16" x2="8" y2="16" />
+      <line x1="24" y1="16" x2="29" y2="16" />
+      <line x1="6.8" y1="6.8" x2="10.3" y2="10.3" />
+      <line x1="21.7" y1="21.7" x2="25.2" y2="25.2" />
+      <line x1="25.2" y1="6.8" x2="21.7" y2="10.3" />
+      <line x1="10.3" y1="21.7" x2="6.8" y2="25.2" />
+      <line x1="11" y1="4.2" x2="13" y2="8.8" />
+      <line x1="19" y1="23.2" x2="21" y2="27.8" />
+      <line x1="4.2" y1="21" x2="8.8" y2="19" />
+      <line x1="23.2" y1="13" x2="27.8" y2="11" />
+    </svg>
+    <div class="flex flex-wrap items-center justify-center gap-3 text-[10px] text-zinc-500">
+      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#3a3a3c]"></span> Өтті</span>
+      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-white"></span> Бүгін</span>
+      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Алда</span>
+      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full border border-amber-500"></span> Жазба</span>
+    </div>
+  </footer>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur-lg border-t border-zinc-900 px-2 py-1.5 flex items-center justify-around">
+    <button id="mobNavYear" onclick="switchAppView('year')" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-blue-400 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+      <span class="text-[10px] font-medium">Жылдық</span>
+    </button>
+
+    <button id="mobNavLife" onclick="switchAppView('life')" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-zinc-500 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+      </svg>
+      <span class="text-[10px] font-medium">2008–2078</span>
+    </button>
+
+    <button id="mobNavFocus" onclick="switchAppView('focus')" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-zinc-500 transition relative">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+      </svg>
+      <span class="text-[10px] font-medium">Фокус</span>
+    </button>
+
+    <button id="mobNavBackup" onclick="switchAppView('backup')" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-zinc-500 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+      </svg>
+      <span class="text-[10px] font-medium">Көшірме</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: DOT EDITOR (DAY / MONTH / YEAR) ==================== -->
+  <div id="dotEditorModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm sm:p-4">
+    <div class="w-full max-w-md bg-zinc-950 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl sheet-animate">
+      <div class="w-10 h-1 bg-zinc-800 rounded-full mx-auto mb-4 sm:hidden"></div>
+
+      <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-zinc-900">
+        <div>
+          <span id="editorBadge" class="inline-block text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 mb-1.5">
+            Болашақ күн
+          </span>
+          <h3 id="editorTitle" class="font-serif text-2xl text-white">
+            3 Желтоқсан 2026
+          </h3>
+          <p id="editorSubtitle" class="text-xs text-zinc-500 mt-0.5">
+            2026 жылдың 337-ші күні
+          </p>
+        </div>
+        <button onclick="closeDotEditorModal()" class="p-2 rounded-full text-zinc-500 hover:text-white hover:bg-zinc-900 transition" aria-label="Жабу">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Add / Edit Entry Form -->
+      <form onsubmit="handleEditorSave(event)" class="mt-4">
+        <label id="editorFormLabel" class="block text-xs text-zinc-400 mb-1.5">Жаңа жазба, тапсырма немесе мақсат:</label>
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="editorInput"
+            placeholder="Мәтін енгізіңіз..."
+            class="flex-1 bg-black border border-zinc-800 focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none transition"
+            required
+          />
+          <button type="submit" id="editorSubmitBtn" class="px-4 py-2.5 rounded-xl bg-blue-600 active:scale-95 hover:bg-blue-500 text-white text-sm font-medium transition shrink-0">
+            Қосу
+          </button>
+        </div>
+        <button type="button" id="editorCancelEditBtn" onclick="cancelEditorEdit()" class="hidden mt-1.5 text-[11px] text-zinc-400 hover:text-white underline">
+          Өңдеуден бас тарту
+        </button>
+      </form>
+
+      <!-- Entries List -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-zinc-400">Сақталған жазбалар</span>
+          <span id="editorCount" class="text-xs text-zinc-600">0</span>
+        </div>
+        <div id="editorEntriesList" class="max-h-52 overflow-y-auto space-y-2 pr-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Jump to Year Grid from Life Map -->
+      <div id="editorExtraJump" class="mt-4 pt-3 border-t border-zinc-900 hidden">
+        <button id="editorJumpYearBtn" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-200 font-medium transition">
+          Осы жылдың күнтізбесін ашу →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-zinc-900 border border-zinc-700 text-white text-xs px-4 py-2.5 rounded-full shadow-2xl">
+    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+    <span id="toastText">Сақталды</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & CURRENT REFERENCE DATE (December 3, 2026)
+    // =========================================================================
+    const START_YEAR = 2008;
+    const END_YEAR = 2078;
+
+    const TODAY = {
+      year: 2026,
+      month: 11, // 0-indexed (11 = December)
+      day: 3
+    };
+    const TODAY_DATE_OBJ = new Date(TODAY.year, TODAY.month, TODAY.day);
+
+    const MONTHS_SHORT_KK = [
+      'ҚАҢ', 'АҚП', 'НАУ', 'СӘУ', 'МАМ', 'МАУ',
+      'ШІЛ', 'ТАМ', 'ҚЫР', 'ҚАЗ', 'ҚАР', 'ЖЕЛ'
+    ];
+
+    const MONTHS_FULL_KK = [
+      'Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым',
+      'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'
+    ];
+
+    const STORAGE_KEY = 'life_dot_planner_pwa_2008_2078';
+
+    let appState = {
+      view: 'year',
+      lifeMode: 'months',
+      focusFilter: 'all',
+      selectedYear: TODAY.year,
+      activeKey: null,
+      editingId: null,
+      deferredInstallPrompt: null,
+      plans: {}
+    };
+
+    // =========================================================================
+    // PWA MANIFEST & OFFLINE SERVICE WORKER REGISTRATION
+    // =========================================================================
+    function initPWAFeatures() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#000000"/><circle cx="176" cy="176" r="26" fill="#3a3a3c"/><circle cx="256" cy="176" r="26" fill="#3a3a3c"/><circle cx="336" cy="176" r="26" fill="#3a3a3c"/><circle cx="176" cy="256" r="26" fill="#3a3a3c"/><circle cx="256" cy="256" r="30" fill="#ffffff"/><circle cx="336" cy="256" r="26" fill="#3b82f6"/><circle cx="176" cy="336" r="26" fill="#3b82f6"/><circle cx="256" cy="336" r="26" fill="#3b82f6"/><circle cx="336" cy="336" r="26" fill="#3b82f6"/></svg>`;
+        const iconUri = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
+
+        const manifest = {
+          name: '2008–2078 Уақыт Планері',
+          short_name: 'Уақыт Планері',
+          description: '2008–2078 жылдарға арналған нүктелі өмір және жылдық планер',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#000000',
+          theme_color: '#000000',
+          icons: [
+            {
+              src: iconUri,
+              sizes: '512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = manifestUrl;
+        document.head.appendChild(manifestLink);
+      } catch (err) {
+        console.warn('Manifest injection skipped:', err);
+      }
+
+      // Register inline Service Worker for offline caching
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'life-dot-planner-2008-2078-v1';
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']))
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              )
+            );
+            self.clients.claim();
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              caches.match(event.request).then((cached) => {
+                return cached || fetch(event.request).then((response) => {
+                  const copy = response.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                  return response;
+                }).catch(() => cached);
+              })
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl)
+          .then(() => {
+            const label = document.getElementById('swStatusLabel');
+            if (label) label.textContent = 'Service Worker белсенді';
+          })
+          .catch(() => {});
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        appState.deferredInstallPrompt = e;
+        const btn = document.getElementById('installAppBtn');
+        if (btn) btn.classList.remove('hidden');
+      });
+    }
+
+    function triggerPWAInstall() {
+      if (!appState.deferredInstallPrompt) return;
+      appState.deferredInstallPrompt.prompt();
+      appState.deferredInstallPrompt.userChoice.then(() => {
+        appState.deferredInstallPrompt = null;
+        document.getElementById('installAppBtn').classList.add('hidden');
+      });
+    }
+
+    // =========================================================================
+    // INITIALIZATION & STORAGE
+    // =========================================================================
+    function bootstrapApp() {
+      initPWAFeatures();
+      loadStateFromStorage();
+      populateYearSelect();
+      renderYearGrid();
+      renderLifeMap();
+      renderFocusView();
+      updateCounters();
+      bindSwipeNavigation();
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState.plans = JSON.parse(raw);
+        } else {
+          appState.plans = {
+            '2008-01-01': [{ id: 1, text: 'Өмір жолының бастауы (2008)', done: true }],
+            '2026-12-03': [{ id: 2, text: 'Бүгін: 2078 жылға дейінгі жоспарды жүргізу', done: false }],
+            'year-2030': [{ id: 3, text: '2030 жылға арналған негізгі стратегиялық мақсат', done: false }]
+          };
+          persistPlans();
+        }
+      } catch (err) {
+        console.error('Error loading storage:', err);
+        appState.plans = {};
+      }
+    }
+
+    function persistPlans() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.plans));
+        updateCounters();
+      } catch (err) {
+        console.error('Error saving storage:', err);
+      }
+    }
+
+    function updateCounters() {
+      let total = 0;
+      Object.values(appState.plans).forEach((arr) => {
+        if (Array.isArray(arr)) total += arr.length;
+      });
+      const deskBadge = document.getElementById('deskFocusBadge');
+      const focusCount = document.getElementById('focusTotalCount');
+      const backupStat = document.getElementById('backupEntriesStat');
+      if (deskBadge) deskBadge.textContent = total;
+      if (focusCount) focusCount.textContent = `${total} жазба`;
+      if (backupStat) backupStat.textContent = `${total} жазба`;
+    }
+
+    // =========================================================================
+    // CALENDAR HELPERS
+    // =========================================================================
+    function isLeapYear(year) {
+      return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+    }
+
+    function getDaysInMonth(year, monthIndex) {
+      return new Date(year, monthIndex + 1, 0).getDate();
+    }
+
+    function getTotalDaysInYear(year) {
+      return isLeapYear(year) ? 366 : 365;
+    }
+
+    function getDayOfYear(year, monthIndex, day) {
+      const start = new Date(year, 0, 0);
+      const current = new Date(year, monthIndex, day);
+      return Math.floor((current - start) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDayKey(year, monthIndex, day) {
+      return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function formatKeyLabel(key) {
+      if (key.startsWith('year-')) {
+        return `${key.replace('year-', '')} жыл (Жылдық мақсат)`;
+      }
+      if (key.startsWith('month-')) {
+        const parts = key.split('-');
+        return `${MONTHS_FULL_KK[parseInt(parts[2], 10) - 1]} ${parts[1]}`;
+      }
+      const parts = key.split('-');
+      if (parts.length === 3) {
+        return `${parseInt(parts[2], 10)} ${MONTHS_FULL_KK[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+      }
+      return key;
+    }
+
+    // =========================================================================
+    // MULTI-VIEW SHELL NAVIGATION
+    // =========================================================================
+    function switchAppView(viewName) {
+      appState.view = viewName;
+      const views = ['year', 'life', 'focus', 'backup'];
+
+      views.forEach((v) => {
+        const sec = document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1));
+        const dBtn = document.getElementById('deskNav' + v.charAt(0).toUpperCase() + v.slice(1));
+        const mBtn = document.getElementById('mobNav' + v.charAt(0).toUpperCase() + v.slice(1));
+
+        if (v === viewName) {
+          sec.classList.remove('hidden');
+          sec.classList.add('flex');
+          if (dBtn) dBtn.className = 'px-3.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-white transition flex items-center gap-1.5';
+          if (mBtn) mBtn.className = 'flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-blue-400 transition';
+        } else {
+          sec.classList.add('hidden');
+          sec.classList.remove('flex');
+          if (dBtn) dBtn.className = 'px-3.5 py-1 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition flex items-center gap-1.5';
+          if (mBtn) mBtn.className = 'flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-zinc-500 transition';
+        }
+      });
+
+      if (viewName === 'year') renderYearGrid();
+      if (viewName === 'life') renderLifeMap();
+      if (viewName === 'focus') renderFocusView();
+      if (viewName === 'backup') updateCounters();
+    }
+
+    function jumpToTodayView() {
+      appState.selectedYear = TODAY.year;
+      document.getElementById('yearSelect').value = TODAY.year;
+      switchAppView('year');
+      showToast('Бүгін: 3 Желтоқсан 2026');
+    }
+
+    function populateYearSelect() {
+      const select = document.getElementById('yearSelect');
+      select.innerHTML = '';
+      for (let y = START_YEAR; y <= END_YEAR; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = `${y} ЖЫЛ (${y - START_YEAR} жас)`;
+        if (y === appState.selectedYear) opt.selected = true;
+        select.appendChild(opt);
+      }
+    }
+
+    function handleYearSelect(val) {
+      appState.selectedYear = parseInt(val, 10);
+      renderYearGrid();
+    }
+
+    function stepYear(delta) {
+      const next = appState.selectedYear + delta;
+      if (next >= START_YEAR && next <= END_YEAR) {
+        appState.selectedYear = next;
+        document.getElementById('yearSelect').value = next;
+        renderYearGrid();
+      }
+    }
+
+    function bindSwipeNavigation() {
+      let startX = 0;
+      const el = document.getElementById('swipeWorkspace');
+      el.addEventListener('touchstart', (e) => {
+        startX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        const endX = e.changedTouches[0].screenX;
+        const diff = startX - endX;
+        if (appState.view === 'year' && Math.abs(diff) > 65) {
+          if (diff > 0) stepYear(1);
+          else stepYear(-1);
+        }
+      }, { passive: true });
+    }
+
+    // =========================================================================
+    // VIEW 1: YEAR DOT GRID RENDERER
+    // =========================================================================
+    function renderYearGrid() {
+      const year = appState.selectedYear;
+      const gridEl = document.getElementById('yearDotGrid');
+      const headline = document.getElementById('yearHeroHeadline');
+      const subStats = document.getElementById('yearHeroSub');
+
+      document.getElementById('prevYearBtn').disabled = year <= START_YEAR;
+      document.getElementById('nextYearBtn').disabled = year >= END_YEAR;
+
+      const totalDays = getTotalDaysInYear(year);
+
+      if (year < TODAY.year) {
+        headline.innerHTML = `${year} жылы<br><span class="text-zinc-500">0 күн қалды.</span>`;
+        subStats.textContent = `Өтіп кеткен жыл • Барлығы ${totalDays} күн`;
+      } else if (year > TODAY.year) {
+        headline.innerHTML = `${year} жылы<br><span class="text-blue-500">${totalDays}</span> күн бар.`;
+        subStats.textContent = `Болашақ жыл • Алда ${totalDays} мүмкіндік күні`;
+      } else {
+        const doy = getDayOfYear(TODAY.year, TODAY.month, TODAY.day);
+        const daysLeft = totalDays - doy;
+        const pct = ((doy / totalDays) * 100).toFixed(1);
+        headline.innerHTML = `${year} жылы<br><span>${daysLeft}</span> күн қалды.`;
+        subStats.textContent = `3 Желтоқсан 2026 • Жылдың ${pct}% өтті`;
+      }
+
+      gridEl.innerHTML = '';
+      for (let m = 0; m < 12; m++) {
+        const dim = getDaysInMonth(year, m);
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2.5 sm:gap-5';
+
+        const monthLabel = document.createElement('div');
+        monthLabel.className = 'w-8 sm:w-10 text-[10px] sm:text-[11px] font-medium tracking-[0.15em] text-zinc-500 uppercase shrink-0 text-left';
+        monthLabel.textContent = MONTHS_SHORT_KK[m];
+        row.appendChild(monthLabel);
+
+        const dotsRow = document.createElement('div');
+        dotsRow.className = 'flex-1 grid grid-cols-[repeat(31,minmax(0,1fr))] items-center gap-x-0.5 sm:gap-x-1.5';
+
+        for (let d = 1; d <= 31; d++) {
+          if (d > dim) {
+            const empty = document.createElement('span');
+            empty.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 opacity-0 pointer-events-none';
+            dotsRow.appendChild(empty);
+            continue;
+          }
+
+          const dObj = new Date(year, m, d);
+          const key = formatDayKey(year, m, d);
+          const isToday = year === TODAY.year && m === TODAY.month && d === TODAY.day;
+          const isPast = dObj < TODAY_DATE_OBJ;
+          const hasNote = Array.isArray(appState.plans[key]) && appState.plans[key].length > 0;
+
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.title = `${d} ${MONTHS_FULL_KK[m]} ${year}`;
+          dot.setAttribute('aria-label', `${d} ${MONTHS_FULL_KK[m]} ${year}`);
+
+          let colorCls = isPast ? 'bg-[#3a3a3c] hover:bg-zinc-400' : 'bg-[#3b82f6] hover:bg-blue-400';
+          if (isToday) colorCls = 'dot-today';
+
+          dot.className = `time-dot w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-[9px] md:h-[9px] rounded-full mx-auto ${colorCls} ${hasNote ? 'dot-has-note' : ''}`;
+          dot.onclick = () => openDotEditor({ type: 'day', key, year, month: m, day: d });
+
+          dotsRow.appendChild(dot);
+        }
+
+        row.appendChild(dotsRow);
+        gridEl.appendChild(row);
+      }
+    }
+
+    // =========================================================================
+    // VIEW 2: 2008–2078 LIFE MAP RENDERER
+    // =========================================================================
+    function setLifeMapMode(mode) {
+      appState.lifeMode = mode;
+      const mBtn = document.getElementById('lifeModeMonthsBtn');
+      const yBtn = document.getElementById('lifeModeYearsBtn');
+
+      if (mode === 'months') {
+        mBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-white transition';
+        yBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition';
+      } else {
+        yBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-white transition';
+        mBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition';
+      }
+      renderLifeMap();
+    }
+
+    function renderLifeMap() {
+      const container = document.getElementById('lifeMapCanvas');
+      const summary = document.getElementById('lifeMapSummary');
+
+      const totalYears = END_YEAR - START_YEAR + 1;
+      const totalMonths = totalYears * 12;
+      const passedMonths = (TODAY.year - START_YEAR) * 12 + TODAY.month;
+      const remainingMonths = totalMonths - passedMonths;
+      const pct = ((passedMonths / totalMonths) * 100).toFixed(1);
+
+      summary.innerHTML = `2008–2078 аралығындағы <span class="text-white font-medium">${totalMonths} айдың</span> <span class="text-zinc-300">${passedMonths} айы</span> өтті (${pct}%). Алда <span class="text-blue-400 font-medium">${remainingMonths} ай</span> бар.`;
+      container.innerHTML = '';
+
+      if (appState.lifeMode === 'months') {
+        const list = document.createElement('div');
+        list.className = 'flex flex-col gap-2 max-h-[52vh] overflow-y-auto pr-1.5';
+
+        for (let y = START_YEAR; y <= END_YEAR; y++) {
+          const age = y - START_YEAR;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2 py-0.5 px-1.5 rounded-lg ${y === TODAY.year ? 'bg-blue-950/30 border border-blue-900/50' : ''}`;
+
+          const label = document.createElement('div');
+          label.className = `w-20 sm:w-24 text-[11px] font-mono shrink-0 flex items-center justify-between ${y === TODAY.year ? 'text-blue-400 font-semibold' : 'text-zinc-500'}`;
+          label.innerHTML = `<span>${y}</span><span class="text-[10px] text-zinc-600">${age} ж.</span>`;
+          row.appendChild(label);
+
+          const mRow = document.createElement('div');
+          mRow.className = 'flex-1 grid grid-cols-12 gap-1.5 sm:gap-2 items-center';
+
+          for (let m = 0; m < 12; m++) {
+            const mKey = `month-${y}-${String(m + 1).padStart(2, '0')}`;
+            const isCurr = y === TODAY.year && m === TODAY.month;
+            const isPast = y < TODAY.year || (y === TODAY.year && m < TODAY.month);
+            const hasNote = Array.isArray(appState.plans[mKey]) && appState.plans[mKey].length > 0;
+
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.title = `${MONTHS_FULL_KK[m]} ${y} (${age} жас)`;
+
+            let colorCls = isPast ? 'bg-[#3a3a3c] hover:bg-zinc-400' : 'bg-[#3b82f6] hover:bg-blue-400';
+            if (isCurr) colorCls = 'dot-today';
+
+            dot.className = `time-dot w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full mx-auto ${colorCls} ${hasNote ? 'dot-has-note' : ''}`;
+            dot.onclick = () => openDotEditor({ type: 'month', key: mKey, year: y, month: m });
+
+            mRow.appendChild(dot);
+          }
+
+          row.appendChild(mRow);
+          list.appendChild(row);
+        }
+        container.appendChild(list);
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2 max-h-[52vh] overflow-y-auto pr-1';
+
+        for (let y = START_YEAR; y <= END_YEAR; y++) {
+          const age = y - START_YEAR;
+          const yKey = `year-${y}`;
+          const isCurr = y === TODAY.year;
+          const isPast = y < TODAY.year;
+          const hasNote = Array.isArray(appState.plans[yKey]) && appState.plans[yKey].length > 0;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `flex flex-col items-center justify-center p-2 rounded-xl border transition-all active:scale-95 ${
+            isCurr ? 'bg-blue-950/30 border-blue-500/70' : isPast ? 'bg-zinc-950 border-zinc-900' : 'bg-zinc-950 border-zinc-800/80 hover:border-blue-500/50'
+          }`;
+
+          const dot = document.createElement('span');
+          dot.className = `w-2.5 h-2.5 rounded-full mb-1 ${
+            isCurr ? 'bg-white shadow-[0_0_8px_#fff]' : isPast ? 'bg-[#3a3a3c]' : 'bg-blue-500'
+          } ${hasNote ? 'ring-2 ring-amber-500 ring-offset-2 ring-offset-black' : ''}`;
+
+          const ySpan = document.createElement('span');
+          ySpan.className = `text-xs font-medium ${isCurr ? 'text-white' : isPast ? 'text-zinc-500' : 'text-zinc-200'}`;
+          ySpan.textContent = y;
+
+          const aSpan = document.createElement('span');
+          aSpan.className = 'text-[10px] text-zinc-600';
+          aSpan.textContent = `${age} ж.`;
+
+          card.appendChild(dot);
+          card.appendChild(ySpan);
+          card.appendChild(aSpan);
+          card.onclick = () => openDotEditor({ type: 'year', key: yKey, year: y });
+
+          grid.appendChild(card);
+        }
+        container.appendChild(grid);
+      }
+    }
+
+    // =========================================================================
+    // VIEW 3: TODAY & FOCUS TASKS
+    // =========================================================================
+    function setFocusFilter(filterName) {
+      appState.focusFilter = filterName;
+      ['all', 'active', 'done'].forEach((f) => {
+        const btn = document.getElementById('filter' + f.charAt(0).toUpperCase() + f.slice(1) + 'Btn');
+        if (f === filterName) {
+          btn.className = 'px-3 py-1 rounded-full text-xs font-medium bg-zinc-800 text-white transition';
+        } else {
+          btn.className = 'px-3 py-1 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition';
+        }
+      });
+      renderFocusView();
+    }
+
+    function handleQuickTodayTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('quickTodayInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const todayKey = formatDayKey(TODAY.year, TODAY.month, TODAY.day);
+      if (!appState.plans[todayKey]) appState.plans[todayKey] = [];
+      appState.plans[todayKey].push({
+        id: Date.now(),
+        text,
+        done: false
+      });
+
+      input.value = '';
+      persistPlans();
+      renderFocusView();
+      showToast('Бүгінгі тапсырма қосылды');
+    }
+
+    function togglePlanByKey(key, planId) {
+      const list = appState.plans[key];
+      if (!Array.isArray(list)) return;
+      const item = list.find((p) => p.id === planId);
+      if (item) {
+        item.done = !item.done;
+        persistPlans();
+        renderFocusView();
+      }
+    }
+
+    function deletePlanByKey(key, planId) {
+      const list = appState.plans[key];
+      if (!Array.isArray(list)) return;
+      appState.plans[key] = list.filter((p) => p.id !== planId);
+      if (appState.plans[key].length === 0) delete appState.plans[key];
+      persistPlans();
+      renderFocusView();
+    }
+
+    function renderFocusView() {
+      const container = document.getElementById('focusListContainer');
+      container.innerHTML = '';
+
+      const keys = Object.keys(appState.plans).sort();
+      let renderedAny = false;
+
+      keys.forEach((key) => {
+        const items = appState.plans[key] || [];
+        const filtered = items.filter((it) => {
+          if (appState.focusFilter === 'active') return !it.done;
+          if (appState.focusFilter === 'done') return it.done;
+          return true;
+        });
+
+        if (filtered.length === 0) return;
+        renderedAny = true;
+
+        const card = document.createElement('div');
+        card.className = 'bg-zinc-950 border border-zinc-900 rounded-2xl p-3.5 sm:p-4';
+
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between mb-2.5 pb-2 border-b border-zinc-900/80';
+        top.innerHTML = `<span class="text-xs font-medium text-amber-400">${formatKeyLabel(key)}</span><span class="text-[11px] text-zinc-500">${filtered.length}</span>`;
+        card.appendChild(top);
+
+        const list = document.createElement('div');
+        list.className = 'space-y-2';
+
+        filtered.forEach((it) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2.5 bg-black border border-zinc-900 rounded-xl px-3 py-2';
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.onclick = () => togglePlanByKey(key, it.id);
+          toggleBtn.className = 'flex items-center gap-2.5 text-left flex-1';
+
+          const circle = document.createElement('span');
+          circle.className = `w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition ${
+            it.done ? 'bg-blue-600 border-blue-600 text-white' : 'border-zinc-700'
+          }`;
+          if (it.done) {
+            circle.innerHTML = `<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+          }
+
+          const txt = document.createElement('span');
+          txt.className = `text-sm ${it.done ? 'line-through text-zinc-600' : 'text-zinc-200'}`;
+          txt.textContent = it.text;
+
+          toggleBtn.appendChild(circle);
+          toggleBtn.appendChild(txt);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.onclick = () => deletePlanByKey(key, it.id);
+          delBtn.className = 'text-zinc-600 hover:text-red-400 p-1 transition';
+          delBtn.title = 'Өшіру';
+          delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>`;
+
+          row.appendChild(toggleBtn);
+          row.appendChild(delBtn);
+          list.appendChild(row);
+        });
+
+        card.appendChild(list);
+        container.appendChild(card);
+      });
+
+      if (!renderedAny) {
+        container.innerHTML = `
+          <div class="w-full text-center py-10 bg-zinc-950/60 border border-dashed border-zinc-900 rounded-2xl">
+            <p class="text-xs text-zinc-500">Бұл сүзгі бойынша жазбалар табылмады.</p>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // DOT EDITOR MODAL (ADD / EDIT / TOGGLE / DELETE)
+    // =========================================================================
+    function openDotEditor(info) {
+      appState.activeKey = info.key;
+      appState.editingId = null;
+
+      const modal = document.getElementById('dotEditorModal');
+      const badge = document.getElementById('editorBadge');
+      const title = document.getElementById('editorTitle');
+      const subtitle = document.getElementById('editorSubtitle');
+      const extraJump = document.getElementById('editorExtraJump');
+      const jumpBtn = document.getElementById('editorJumpYearBtn');
+
+      const age = info.year - START_YEAR;
+
+      if (info.type === 'day') {
+        const dObj = new Date(info.year, info.month, info.day);
+        const isToday = info.year === TODAY.year && info.month === TODAY.month && info.day === TODAY.day;
+        const isPast = dObj < TODAY_DATE_OBJ;
+        const doy = getDayOfYear(info.year, info.month, info.day);
+
+        badge.textContent = isToday ? 'Бүгінгі күн' : isPast ? 'Өткен күн (Сұр нүкте)' : 'Болашақ күн (Көк нүкте)';
+        badge.className = isToday
+          ? 'inline-block text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-white/15 text-white mb-1.5'
+          : isPast
+            ? 'inline-block text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 mb-1.5'
+            : 'inline-block text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 mb-1.5';
+
+        title.textContent = `${info.day} ${MONTHS_FULL_KK[info.month]} ${info.year}`;
+        subtitle.textContent = `${info.year} жылдың ${doy}-ші күні • ${age} жас`;
+        extraJump.classList.add('hidden');
+      } else if (info.type === 'month') {
+        badge.textContent = 'Айлық жоспар';
+        badge.className = 'inline-block text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 mb-1.5';
+        title.textContent = `${MONTHS_FULL_KK[info.month]} ${info.year}`;
+        subtitle.textContent = `Өмірдің ${age}-ші жылы • Айлық басты мақсаттар`;
+        extraJump.classList.remove('hidden');
+        jumpBtn.onclick = () => {
+          closeDotEditorModal();
+          appState.selectedYear = info.year;
+          document.getElementById('yearSelect').value = info.year;
+          switchAppView('year');
+        };
+      } else if (info.type === 'year') {
+        badge.textContent = 'Жылдық мақсат';
+        badge.className = 'inline-block text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 mb-1.5';
+        title.textContent = `${info.year} жыл (${age} жас)`;
+        subtitle.textContent = `2008–2078 өмір картасындағы ${age + 1}-ші жыл`;
+        extraJump.classList.remove('hidden');
+        jumpBtn.onclick = () => {
+          closeDotEditorModal();
+          appState.selectedYear = info.year;
+          document.getElementById('yearSelect').value = info.year;
+          switchAppView('year');
+        };
+      }
+
+      resetEditorForm();
+      renderEditorEntries();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDotEditorModal() {
+      const modal = document.getElementById('dotEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      appState.activeKey = null;
+      appState.editingId = null;
+    }
+
+    function resetEditorForm() {
+      appState.editingId = null;
+      document.getElementById('editorInput').value = '';
+      document.getElementById('editorFormLabel').textContent = 'Жаңа жазба, тапсырма немесе мақсат:';
+      document.getElementById('editorSubmitBtn').textContent = 'Қосу';
+      document.getElementById('editorCancelEditBtn').classList.add('hidden');
+    }
+
+    function startEditorEdit(id) {
+      const list = appState.plans[appState.activeKey];
+      if (!Array.isArray(list)) return;
+      const item = list.find((p) => p.id === id);
+      if (!item) return;
+
+      appState.editingId = id;
+      const input = document.getElementById('editorInput');
+      input.value = item.text;
+      document.getElementById('editorFormLabel').textContent = 'Жазбаны өзгерту:';
+      document.getElementById('editorSubmitBtn').textContent = 'Сақтау';
+      document.getElementById('editorCancelEditBtn').classList.remove('hidden');
+      input.focus();
+    }
+
+    function cancelEditorEdit() {
+      resetEditorForm();
+    }
+
+    function handleEditorSave(e) {
+      e.preventDefault();
+      if (!appState.activeKey) return;
+
+      const input = document.getElementById('editorInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!appState.plans[appState.activeKey]) {
+        appState.plans[appState.activeKey] = [];
+      }
+
+      if (appState.editingId !== null) {
+        const target = appState.plans[appState.activeKey].find((p) => p.id === appState.editingId);
+        if (target) target.text = text;
+        showToast('Жазба жаңартылды');
+      } else {
+        appState.plans[appState.activeKey].push({
+          id: Date.now(),
+          text,
+          done: false
+        });
+        showToast('Жазба сақталды');
+      }
+
+      resetEditorForm();
+      persistPlans();
+      renderEditorEntries();
+      if (appState.view === 'year') renderYearGrid();
+      if (appState.view === 'life') renderLifeMap();
+      if (appState.view === 'focus') renderFocusView();
+    }
+
+    function toggleEditorItem(id) {
+      const list = appState.plans[appState.activeKey];
+      if (!Array.isArray(list)) return;
+      const item = list.find((p) => p.id === id);
+      if (item) {
+        item.done = !item.done;
+        persistPlans();
+        renderEditorEntries();
+        if (appState.view === 'focus') renderFocusView();
+      }
+    }
+
+    function deleteEditorItem(id) {
+      const list = appState.plans[appState.activeKey];
+      if (!Array.isArray(list)) return;
+      appState.plans[appState.activeKey] = list.filter((p) => p.id !== id);
+      if (appState.plans[appState.activeKey].length === 0) {
+        delete appState.plans[appState.activeKey];
+      }
+      if (appState.editingId === id) resetEditorForm();
+      persistPlans();
+      renderEditorEntries();
+      if (appState.view === 'year') renderYearGrid();
+      if (appState.view === 'life') renderLifeMap();
+      if (appState.view === 'focus') renderFocusView();
+    }
+
+    function renderEditorEntries() {
+      const listEl = document.getElementById('editorEntriesList');
+      const countEl = document.getElementById('editorCount');
+      const items = appState.plans[appState.activeKey] || [];
+
+      countEl.textContent = items.length;
+      listEl.innerHTML = '';
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-5 border border-dashed border-zinc-900 rounded-xl">
+            <p class="text-xs text-zinc-600">Әзірге жазба қосылмаған.</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach((it) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-black border border-zinc-900 rounded-xl px-3 py-2.5';
+
+        const left = document.createElement('button');
+        left.type = 'button';
+        left.onclick = () => toggleEditorItem(it.id);
+        left.className = 'flex items-center gap-2.5 text-left flex-1';
+
+        const check = document.createElement('span');
+        check.className = `w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition ${
+          it.done ? 'bg-blue-600 border-blue-600 text-white' : 'border-zinc-700'
+        }`;
+        if (it.done) {
+          check.innerHTML = `<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+        }
+
+        const label = document.createElement('span');
+        label.className = `text-sm ${it.done ? 'line-through text-zinc-600' : 'text-zinc-200'}`;
+        label.textContent = it.text;
+
+        left.appendChild(check);
+        left.appendChild(label);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1 shrink-0';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.onclick = () => startEditorEdit(it.id);
+        editBtn.className = 'text-zinc-500 hover:text-amber-400 p-1 transition';
+        editBtn.title = 'Өңдеу';
+        editBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>`;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.onclick = () => deleteEditorItem(it.id);
+        delBtn.className = 'text-zinc-500 hover:text-red-400 p-1 transition';
+        delBtn.title = 'Өшіру';
+        delBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>`;
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(left);
+        row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // JSON BACKUP EXPORT & IMPORT
+    // =========================================================================
+    function exportBackupJSON() {
+      try {
+        const payload = {
+          app: '2008-2078 Life Dot Planner PWA',
+          exportedAt: new Date().toISOString(),
+          plans: appState.plans
+        };
+        const uri = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(payload, null, 2));
+        const link = document.createElement('a');
+        link.href = uri;
+        link.download = 'life_planner_2008_2078_backup.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('Көшірме сақталды: life_planner_2008_2078_backup.json');
+      } catch (err) {
+        showToast('Көшірмені сақтау кезінде қате шықты');
+      }
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const sourcePlans = parsed && typeof parsed.plans === 'object' ? parsed.plans : parsed;
+          if (!sourcePlans || typeof sourcePlans !== 'object') {
+            throw new Error('Invalid JSON structure');
+          }
+
+          let addedCount = 0;
+          Object.keys(sourcePlans).forEach((key) => {
+            if (Array.isArray(sourcePlans[key])) {
+              if (!appState.plans[key]) appState.plans[key] = [];
+              const existingTexts = new Set(appState.plans[key].map((item) => item.text));
+              sourcePlans[key].forEach((entry) => {
+                if (entry && entry.text && !existingTexts.has(entry.text)) {
+                  appState.plans[key].push({
+                    id: entry.id || Date.now() + Math.random(),
+                    text: String(entry.text),
+                    done: Boolean(entry.done)
+                  });
+                  addedCount++;
+                }
+              });
+            }
+          });
+
+          persistPlans();
+          renderYearGrid();
+          renderLifeMap();
+          renderFocusView();
+          showToast(`Қалпына келтірілді: ${addedCount} жазба қосылды`);
+        } catch (err) {
+          showToast('Қате файл: жарамды .json көшірмесін таңдаңыз');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // TOAST & MODAL LISTENERS
+    // =========================================================================
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 2600);
+    }
+
+    document.getElementById('dotEditorModal').addEventListener('click', (e) => {
+      if (e.target.id === 'dotEditorModal') closeDotEditorModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDotEditorModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', bootstrapApp);
+  </script>
+</body>
+</html>
